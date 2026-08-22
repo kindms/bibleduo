@@ -728,9 +728,9 @@ main, header { position: relative; z-index: 1; }
 
 /* 回報按鈕（回饋條裏，低調小字） */
 .report-btn {
-  width: 100%; max-width: 488px; text-align: left;
+  align-self: flex-start; width: auto; max-width: 100%; /* 只佔「🚩 回報這題」文字寬度，避免整條都可點、誤觸 */
   background: none; border: none; cursor: pointer;
-  font-size: .82rem; opacity: .65; padding: 0 2px;
+  font-size: .82rem; opacity: .65; padding: 4px 6px;
 }
 .report-btn:disabled { cursor: default; }
 .feedback-bar.good .report-btn { color: #3f9803; }

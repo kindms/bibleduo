@@ -4792,6 +4792,17 @@
     milestone = { bookId, pos, idx, again: () => startMilestone(bookId, pos, idx) };
     g.run(currentBook, doneChs);
   }
+  // 里程碑遊戲生不出內容（某些裝置/書卷抽不到該題型）時，不要一進去就判輸——自動改玩下一款會有內容的
+  // 準心打靶不需要任何題目內容，所以輪替一定會成功；不再出現「一點進去就結束」的畫面
+  function msFallback() {
+    const m = milestone;
+    if (!m) { loseMilestone(); return; }
+    m.fbTries = (m.fbTries || 0) + 1;
+    if (m.fbTries >= MILESTONE_GAMES.length) { loseMilestone(); return; } // 極端保險（實際上準心打靶必先成功）
+    const doneChs = (state.done[m.bookId] || []).slice().sort((a, b) => a - b);
+    const g = MILESTONE_GAMES[(((m.idx + m.fbTries) % MILESTONE_GAMES.length) + MILESTONE_GAMES.length) % MILESTONE_GAMES.length];
+    g.run(currentBook, doneChs);
+  }
   function msDrive(S) { // rAF 驅動；測試可用 S.tick 手動逐格推進
     let last = performance.now();
     const step = (now) => {
@@ -4828,6 +4839,7 @@
       action.state = S;
       for (const c of msPickChapters(book, doneChs, 6)) S.qs.push(...QuestionFactory.generateQuickQuestions(book, c, 5));
       S.qs = shuffleArr(S.qs);
+      if (!S.qs.length) { msFallback(); return; }
       area.innerHTML = `
         <div class="act-row"><span>✅ 答對</span><div class="act-track"><div class="act-fill" id="mq-bar"></div></div><b id="mq-count">0/${NEED}</b></div>
         <div class="act-row"><span>⏱️ 時間</span><div class="act-track"><div class="act-fill act-foe" id="mq-time"></div></div></div>
@@ -4857,6 +4869,7 @@
       action.state = S;
       for (const c of msPickChapters(book, doneChs, 8)) for (const q of QuestionFactory.generateQuickQuestions(book, c, 8)) if (q.type === 'tf') S.qs.push(q);
       S.qs = shuffleArr(S.qs);
+      if (!S.qs.length) { msFallback(); return; }
       area.innerHTML = `
         <div class="act-row"><span>✅ 答對</span><div class="act-track"><div class="act-fill" id="mt-bar"></div></div><b id="mt-count">0/${NEED}</b></div>
         <div class="act-row"><span>⏱️ 時間</span><div class="act-track"><div class="act-fill act-foe" id="mt-time"></div></div></div>
@@ -4881,6 +4894,7 @@
     { emoji: '⌨️', title: '打字快填', run(book, doneChs) {
       const NEED = 5;
       const S = { phase: 'play', done: 0, miss: 0, qs: msCollect(book, doneChs, 'typefill', NEED + 3), qi: 0 };
+      if (!S.qs.length) { msFallback(); return; } // 生不出打字題（例如某些裝置斷詞失敗）→ 改玩下一款，不要一進去就判輸
       const area = startAction('⌨️ 打字快填', book.id, null);
       action.state = S;
       area.innerHTML = `
@@ -4934,6 +4948,7 @@
           S.verses.push({ ref: `${book.name} ${c}:${vi + 1}`, clauses: cl });
         }
       }
+      if (!S.verses.length) { msFallback(); return; }
       area.innerHTML = `
         <div class="act-row"><span>🧩 排好</span><div class="act-track"><div class="act-fill" id="mo-bar"></div></div><b id="mo-count">0/${NEED}</b></div>
         <div class="act-row"><span>💔 排錯</span><b id="mo-miss">—</b></div>
@@ -4982,7 +4997,7 @@
       let pairs = [];
       for (const c of shuffleArr(doneChs)) { pairs = QuestionFactory.generatePairs(book, c, 6); if (pairs.length >= 4) break; }
       S.pairs = pairs.length;
-      if (!S.pairs) { S.phase = 'done'; loseMilestone(); return; }
+      if (!S.pairs) { msFallback(); return; }
       const cards = shuffleArr(pairs.flatMap((p, i) => [{ key: i, text: p.left }, { key: i, text: p.right }]));
       S.cards = cards; // 測試用（不顯示於畫面）
       area.innerHTML = `
