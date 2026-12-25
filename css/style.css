@@ -228,6 +228,12 @@ main, header { position: relative; z-index: 1; }
 .screen { width: 100%; max-width: 520px; padding: 16px; flex: 1; }
 .app-title { text-align: center; margin: 14px 0 2px; color: var(--title); text-shadow: 0 1px 0 rgba(255,255,255,.3); }
 .app-sub { text-align: center; color: var(--text-light); margin: 0 0 10px; }
+/* 首頁左上角：連到 3D 聖經闖關〈走進聖經〉 */
+#screen-books { position: relative; }
+.walk-link { position: absolute; left: 14px; top: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; text-decoration: none; color: inherit; font-size: .8rem; font-weight: bold; }
+.walk-link img { display: block; border-radius: 14px; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
+.walk-link:active { transform: scale(.95); }
+@media (max-width: 375px) { .walk-link { left: 10px; top: 6px; font-size: .7rem; } .walk-link img { width: 40px; height: 40px; border-radius: 11px; } }
 .home-mascot { position: relative; text-align: center; font-size: 3.2rem; margin: 2px 0 6px; animation: float 5s ease-in-out infinite; cursor: pointer; }
 /* 👑 超帥老鷹（冠軍夥伴）頭上戴皇冠 */
 .home-mascot[data-mascot="eagle"]::after {
